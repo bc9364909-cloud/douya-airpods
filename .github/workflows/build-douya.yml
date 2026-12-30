@@ -1,0 +1,26 @@
+name: Build Douya
+on:
+  workflow_dispatch:
+  push:
+    paths: ['douya-airpods-source.zip']
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Unzip source
+        shell: pwsh
+        run: Expand-Archive douya-airpods-source.zip -DestinationPath src -Force
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Cargo fetch
+        working-directory: src/super-airpods-src
+        run: cargo fetch --locked
+      - name: Build
+        shell: pwsh
+        working-directory: src/super-airpods-src
+        run: ./build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: douya-setup
+          path: src/super-airpods-src/dist/wair-pods-Setup.exe
